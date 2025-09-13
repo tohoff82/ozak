@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const ProxyEventMonitor = require('./event-monitor');
+const ProxyEventMonitor = require('./event-monitor').default;
 
 // Default configuration paths
 const CONFIG_PATHS = [

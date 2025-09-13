@@ -1,6 +1,6 @@
-const { ethers } = require('ethers');
-const fs = require('fs');
-const path = require('path');
+import { ethers } from 'ethers';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs';
+import { join } from 'path';
 
 /**
  * Comprehensive Event Monitoring System for Ozak Proxy Infrastructure
@@ -758,10 +758,10 @@ class ProxyEventMonitor {
     saveEvent(eventData) {
         if (!this.config.persistence?.enabled) return;
 
-        const logFile = path.join(this.config.persistence.directory, 'events.jsonl');
+        const logFile = join(this.config.persistence.directory, 'events.jsonl');
         const logEntry = JSON.stringify(eventData) + '\n';
         
-        fs.appendFileSync(logFile, logEntry);
+        appendFileSync(logFile, logEntry);
     }
 
     /**
@@ -770,10 +770,10 @@ class ProxyEventMonitor {
     saveAlert(alert) {
         if (!this.config.persistence?.enabled) return;
 
-        const alertFile = path.join(this.config.persistence.directory, 'alerts.jsonl');
+        const alertFile = join(this.config.persistence.directory, 'alerts.jsonl');
         const alertEntry = JSON.stringify(alert) + '\n';
         
-        fs.appendFileSync(alertFile, alertEntry);
+        appendFileSync(alertFile, alertEntry);
     }
 
     /**
@@ -783,9 +783,9 @@ class ProxyEventMonitor {
         if (!this.config.persistence?.enabled) return;
 
         try {
-            const alertFile = path.join(this.config.persistence.directory, 'alerts.jsonl');
-            if (fs.existsSync(alertFile)) {
-                const content = fs.readFileSync(alertFile, 'utf8');
+            const alertFile = join(this.config.persistence.directory, 'alerts.jsonl');
+            if (existsSync(alertFile)) {
+                const content = readFileSync(alertFile, 'utf8');
                 const lines = content.trim().split('\n').filter(line => line);
                 this.alertHistory = lines.slice(-this.config.maxAlertHistory).map(line => JSON.parse(line));
             }
@@ -828,7 +828,7 @@ class ProxyEventMonitor {
         
         // Save final state
         if (this.config.persistence?.enabled) {
-            const stateFile = path.join(this.config.persistence.directory, 'monitor-state.json');
+            const stateFile = join(this.config.persistence.directory, 'monitor-state.json');
             const state = {
                 metrics: this.getMetrics(),
                 lastBlocks: Object.fromEntries(
@@ -836,7 +836,7 @@ class ProxyEventMonitor {
                 ),
                 shutdownTime: Date.now()
             };
-            fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
+            writeFileSync(stateFile, JSON.stringify(state, null, 2));
         }
         
         console.log('✅ Event monitor shutdown complete');
@@ -845,14 +845,14 @@ class ProxyEventMonitor {
 }
 
 // Export the monitor class
-module.exports = ProxyEventMonitor;
+export default ProxyEventMonitor;
 
 // CLI usage
 if (require.main === module) {
     const configPath = process.argv[2] || './monitoring-config.json';
     
     try {
-        const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+        const config = JSON.parse(readFileSync(configPath, 'utf8'));
         const monitor = new ProxyEventMonitor(config);
         monitor.startMonitoring();
     } catch (error) {
