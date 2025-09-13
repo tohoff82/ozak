@@ -1,0 +1,51 @@
+{
+  "name": "ozak-proxy-monitor",
+  "version": "1.0.0",
+  "description": "Real-time event monitoring system for Ozak proxy infrastructure",
+  "main": "event-monitor.js",
+  "bin": {
+    "ozak-monitor": "./start-monitor.js"
+  },
+  "scripts": {
+    "start": "node start-monitor.js",
+    "start:dev": "NODE_ENV=development node start-monitor.js",
+    "start:staging": "NODE_ENV=staging node start-monitor.js",
+    "start:prod": "NODE_ENV=production node start-monitor.js",
+    "test": "jest",
+    "lint": "eslint *.js",
+    "validate-config": "node -e \"require('./start-monitor').validateConfiguration(require('./monitoring-config.json'))\"",
+    "generate-abis": "node scripts/generate-abis.js"
+  },
+  "dependencies": {
+    "ethers": "^5.7.2",
+    "node-fetch": "^2.6.7",
+    "nodemailer": "^6.9.1"
+  },
+  "devDependencies": {
+    "jest": "^29.5.0",
+    "eslint": "^8.39.0",
+    "@types/node": "^18.15.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "keywords": [
+    "ethereum",
+    "proxy",
+    "monitoring",
+    "security",
+    "upgradeable-contracts",
+    "event-monitoring",
+    "alerting"
+  ],
+  "author": "Ozak Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ozak/proxy-infrastructure"
+  },
+  "bugs": {
+    "url": "https://github.com/ozak/proxy-infrastructure/issues"
+  },
+  "homepage": "https://github.com/ozak/proxy-infrastructure#readme"
+}

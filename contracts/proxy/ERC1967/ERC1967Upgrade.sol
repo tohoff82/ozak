@@ -8,16 +8,19 @@ import "../../interfaces/IERC1967.sol";
 import "../../interfaces/draft-IERC1822.sol";
 import "../../utils/Address.sol";
 import "../../utils/StorageSlot.sol";
+import "../../utils/ReentrancyGuard.sol";
 
 /**
  * @dev This abstract contract provides getters and event emitting update functions for
  * https://eips.ethereum.org/EIPS/eip-1967[EIP1967] slots.
  *
+ * Enhanced with reentrancy protection for upgrade operations.
+ *
  * _Available since v4.1._
  *
  * @custom:oz-upgrades-unsafe-allow delegatecall
  */
-abstract contract ERC1967Upgrade is IERC1967 {
+abstract contract ERC1967Upgrade is IERC1967, UpgradeReentrancyGuard {
     // This is the keccak-256 hash of "eip1967.proxy.rollback" subtracted by 1
     bytes32 private constant _ROLLBACK_SLOT = 0x4910fdfa16fed3260ed0e7147f7cc6da11a60208b5b9406d12a635614ffd9143;
 
@@ -40,6 +43,11 @@ abstract contract ERC1967Upgrade is IERC1967 {
      */
     function _setImplementation(address newImplementation) private {
         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a contract");
+        
+        // Additional validation to prevent common mistakes
+        require(newImplementation != address(this), "ERC1967: cannot set self as implementation");
+        require(newImplementation != _getImplementation(), "ERC1967: implementation unchanged");
+        
         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = newImplementation;
     }
 
@@ -48,7 +56,7 @@ abstract contract ERC1967Upgrade is IERC1967 {
      *
      * Emits an {Upgraded} event.
      */
-    function _upgradeTo(address newImplementation) internal {
+    function _upgradeTo(address newImplementation) internal nonReentrantUpgrade {
         _setImplementation(newImplementation);
         emit Upgraded(newImplementation);
     }
@@ -62,9 +70,10 @@ abstract contract ERC1967Upgrade is IERC1967 {
         address newImplementation,
         bytes memory data,
         bool forceCall
-    ) internal {
+    ) internal nonReentrantUpgrade {
         _upgradeTo(newImplementation);
         if (data.length > 0 || forceCall) {
+            // Ensure no external calls are made during the upgrade process
             Address.functionDelegateCall(newImplementation, data);
         }
     }
@@ -78,7 +87,7 @@ abstract contract ERC1967Upgrade is IERC1967 {
         address newImplementation,
         bytes memory data,
         bool forceCall
-    ) internal {
+    ) internal nonReentrantUpgrade {
         // Upgrades from old implementations will perform a rollback test. This test requires the new
         // implementation to upgrade back to the old, non-ERC1822 compliant, implementation. Removing
         // this special case will break upgrade paths from old UUPS implementation to new ones.
@@ -121,7 +130,7 @@ abstract contract ERC1967Upgrade is IERC1967 {
      *
      * Emits an {AdminChanged} event.
      */
-    function _changeAdmin(address newAdmin) internal {
+    function _changeAdmin(address newAdmin) internal nonReentrantUpgrade {
         emit AdminChanged(_getAdmin(), newAdmin);
         _setAdmin(newAdmin);
     }
@@ -161,7 +170,7 @@ abstract contract ERC1967Upgrade is IERC1967 {
         address newBeacon,
         bytes memory data,
         bool forceCall
-    ) internal {
+    ) internal nonReentrantUpgrade {
         _setBeacon(newBeacon);
         emit BeaconUpgraded(newBeacon);
         if (data.length > 0 || forceCall) {

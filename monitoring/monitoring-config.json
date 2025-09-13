@@ -1,0 +1,192 @@
+{
+  "environment": "mainnet",
+  "rpcUrl": "https://mainnet.infura.io/v3/YOUR_INFURA_KEY",
+  "processHistorical": false,
+  "maxAlertHistory": 1000,
+  "metricsInterval": 60000,
+  
+  "contracts": {
+    "proxyAdmin": {
+      "address": "0x1234567890123456789012345678901234567890",
+      "abi": "./abis/ProxyAdmin.json",
+      "startBlock": 0,
+      "events": {
+        "AdminChanged": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        },
+        "ImplementationAllowlistUpdated": {
+          "alertLevel": "MEDIUM",
+          "enabled": true
+        }
+      }
+    },
+    "timeLockController": {
+      "address": "0x2345678901234567890123456789012345678901",
+      "abi": "./abis/TimelockController.json",
+      "startBlock": 0,
+      "events": {
+        "CallScheduled": {
+          "alertLevel": "MEDIUM",
+          "enabled": true
+        },
+        "CallExecuted": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        },
+        "Cancelled": {
+          "alertLevel": "MEDIUM",
+          "enabled": true
+        },
+        "RoleGranted": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        },
+        "RoleRevoked": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        }
+      }
+    },
+    "transparentProxy": {
+      "address": "0x3456789012345678901234567890123456789012",
+      "abi": "./abis/TransparentUpgradeableProxy.json",
+      "startBlock": 0,
+      "events": {
+        "Upgraded": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        },
+        "AdminChanged": {
+          "alertLevel": "CRITICAL",
+          "enabled": true
+        }
+      }
+    },
+    "upgradeableBeacon": {
+      "address": "0x4567890123456789012345678901234567890123",
+      "abi": "./abis/UpgradeableBeacon.json",
+      "startBlock": 0,
+      "events": {
+        "Upgraded": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        }
+      }
+    },
+    "stagedBeacon": {
+      "address": "0x5678901234567890123456789012345678901234",
+      "abi": "./abis/StagedUpgradeableBeacon.json",
+      "startBlock": 0,
+      "events": {
+        "UpgradeStaged": {
+          "alertLevel": "MEDIUM",
+          "enabled": true
+        },
+        "CanaryTestStarted": {
+          "alertLevel": "MEDIUM",
+          "enabled": true
+        },
+        "UpgradeExecuted": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        },
+        "UpgradeRolledBack": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        }
+      }
+    },
+    "pausableBeacon": {
+      "address": "0x6789012345678901234567890123456789012345",
+      "abi": "./abis/PausableBeacon.json",
+      "startBlock": 0,
+      "events": {
+        "Paused": {
+          "alertLevel": "CRITICAL",
+          "enabled": true
+        },
+        "Unpaused": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        }
+      }
+    },
+    "twoStepOwnable": {
+      "address": "0x7890123456789012345678901234567890123456",
+      "abi": "./abis/TwoStepOwnable.json",
+      "startBlock": 0,
+      "events": {
+        "OwnershipTransferStarted": {
+          "alertLevel": "HIGH",
+          "enabled": true
+        },
+        "OwnershipTransferred": {
+          "alertLevel": "CRITICAL",
+          "enabled": true
+        }
+      }
+    }
+  },
+  
+  "notifications": {
+    "console": {
+      "enabled": true
+    },
+    "webhook": {
+      "enabled": false,
+      "url": "https://your-webhook-endpoint.com/alerts"
+    },
+    "email": {
+      "enabled": false,
+      "smtp": {
+        "host": "smtp.gmail.com",
+        "port": 587,
+        "secure": false,
+        "auth": {
+          "user": "your-email@gmail.com",
+          "pass": "your-app-password"
+        }
+      },
+      "from": "alerts@ozak.dev",
+      "to": ["security@ozak.dev", "ops@ozak.dev"]
+    },
+    "slack": {
+      "enabled": false,
+      "webhookUrl": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+      "channel": "#security-alerts"
+    }
+  },
+  
+  "incidentResponse": {
+    "enabled": true,
+    "actions": {
+      "EMERGENCY_PAUSE": {
+        "autoResponse": false,
+        "escalationDelay": 300000,
+        "notifyTeam": true
+      },
+      "UNAUTHORIZED_UPGRADE": {
+        "autoResponse": false,
+        "escalationDelay": 60000,
+        "notifyTeam": true
+      },
+      "ROLE_CHANGE": {
+        "autoResponse": false,
+        "escalationDelay": 600000,
+        "notifyTeam": true
+      }
+    }
+  },
+  
+  "persistence": {
+    "enabled": true,
+    "directory": "./monitoring/logs"
+  },
+  
+  "alertThresholds": {
+    "maxAlertsPerHour": 100,
+    "duplicateAlertWindow": 300000,
+    "escalationThreshold": 5
+  }
+}

@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Contracts (last updated v4.8.0) (utils/Address.sol)
+// Enhanced for Ozak proxy infrastructure with additional validation utilities
 
 pragma solidity ^0.8.1;
 
 /**
  * @dev Collection of functions related to the address type
+ * 
+ * Enhanced version with additional utilities for proxy operations:
+ * - Enhanced contract validation for proxy implementations
+ * - Address format validation and utilities
+ * - Proxy-specific validation functions
+ * - ETH handling safety checks
+ * 
+ * @author OpenZeppelin Team (original), Ozak Team (enhancements)
+ * @notice This library provides safe address operations for use in upgradeable contracts
  */
 library Address {
     /**
@@ -32,6 +42,9 @@ library Address {
      * like Gnosis Safe, and does not provide security since it can be circumvented by calling from a contract
      * constructor.
      * ====
+     * 
+     * @param account The address to check
+     * @return bool True if the address contains contract code, false otherwise
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize/address.code.length, which returns 0
@@ -39,6 +52,69 @@ library Address {
         // of the constructor execution.
 
         return account.code.length > 0;
+    }
+
+    /**
+     * @dev Enhanced contract validation for proxy implementations
+     * @param account The address to validate as a contract
+     * @param errorMessage Custom error message if validation fails
+     * @notice Reverts if the address is not a contract
+     */
+    function requireContract(address account, string memory errorMessage) internal view {
+        require(isContract(account), errorMessage);
+    }
+
+    /**
+     * @dev Validates that an address is not the zero address
+     * @param account The address to validate
+     * @param errorMessage Custom error message if validation fails
+     * @notice Reverts if the address is the zero address
+     */
+    function requireNonZero(address account, string memory errorMessage) internal pure {
+        require(account != address(0), errorMessage);
+    }
+
+    /**
+     * @dev Comprehensive address validation for proxy operations
+     * @param account The address to validate
+     * @param mustBeContract Whether the address must be a contract
+     * @param errorMessage Custom error message if validation fails
+     * @notice Validates address is non-zero and optionally a contract
+     */
+    function validateAddress(
+        address account,
+        bool mustBeContract,
+        string memory errorMessage
+    ) internal view {
+        requireNonZero(account, errorMessage);
+        if (mustBeContract) {
+            requireContract(account, errorMessage);
+        }
+    }
+
+    /**
+     * @dev Checks if two addresses are different
+     * @param addr1 First address to compare
+     * @param addr2 Second address to compare
+     * @return bool True if addresses are different, false if same
+     */
+    function areAddressesDifferent(address addr1, address addr2) internal pure returns (bool) {
+        return addr1 != addr2;
+    }
+
+    /**
+     * @dev Validates that two addresses are different (useful for upgrade validations)
+     * @param addr1 First address to compare
+     * @param addr2 Second address to compare
+     * @param errorMessage Custom error message if addresses are the same
+     * @notice Reverts if addresses are the same
+     */
+    function requireDifferentAddresses(
+        address addr1,
+        address addr2,
+        string memory errorMessage
+    ) internal pure {
+        require(areAddressesDifferent(addr1, addr2), errorMessage);
     }
 
     /**
@@ -56,11 +132,36 @@ library Address {
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
+     * 
+     * @param recipient The address to receive the ETH
+     * @param amount The amount of wei to send
+     * @notice Enhanced with additional safety checks for proxy operations
      */
     function sendValue(address payable recipient, uint256 amount) internal {
+        requireNonZero(recipient, "Address: cannot send to zero address");
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         (bool success, ) = recipient.call{value: amount}("");
+        require(success, "Address: unable to send value, recipient may have reverted");
+    }
+
+    /**
+     * @dev Safe ETH transfer with enhanced validation
+     * @param recipient The address to receive the ETH
+     * @param amount The amount of wei to send
+     * @param maxGas Maximum gas to use for the transfer
+     * @notice Limits gas usage to prevent griefing attacks
+     */
+    function sendValueWithGasLimit(
+        address payable recipient,
+        uint256 amount,
+        uint256 maxGas
+    ) internal {
+        requireNonZero(recipient, "Address: cannot send to zero address");
+        require(address(this).balance >= amount, "Address: insufficient balance");
+        require(maxGas >= 2300, "Address: gas limit too low");
+
+        (bool success, ) = recipient.call{value: amount, gas: maxGas}("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 
@@ -81,6 +182,10 @@ library Address {
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
+     * 
+     * @param target The contract address to call
+     * @param data The call data to send
+     * @return bytes The return data from the call
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, "Address: low-level call failed");
@@ -91,6 +196,11 @@ library Address {
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
+     * 
+     * @param target The contract address to call
+     * @param data The call data to send
+     * @param errorMessage Custom error message for failures
+     * @return bytes The return data from the call
      */
     function functionCall(
         address target,
@@ -98,6 +208,27 @@ library Address {
         string memory errorMessage
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
+    }
+
+    /**
+     * @dev Enhanced function call with gas limit
+     * @param target The contract address to call
+     * @param data The call data to send
+     * @param gasLimit Maximum gas to use for the call
+     * @param errorMessage Custom error message for failures
+     * @return bytes The return data from the call
+     * @notice Prevents excessive gas consumption in external calls
+     */
+    function functionCallWithGasLimit(
+        address target,
+        bytes memory data,
+        uint256 gasLimit,
+        string memory errorMessage
+    ) internal returns (bytes memory) {
+        requireContract(target, "Address: call to non-contract");
+        
+        (bool success, bytes memory returndata) = target.call{gas: gasLimit}(data);
+        return verifyCallResultFromTarget(target, success, returndata, errorMessage);
     }
 
     /**
@@ -240,5 +371,98 @@ library Address {
         } else {
             revert(errorMessage);
         }
+    }
+
+    // ============ ENHANCED UTILITIES FOR PROXY OPERATIONS ============
+
+    /**
+     * @dev Validates an address for use as a proxy implementation
+     * @param implementation The implementation address to validate
+     * @notice Ensures the address is a valid contract for proxy usage
+     */
+    function validateImplementation(address implementation) internal view {
+        requireNonZero(implementation, "Address: implementation cannot be zero");
+        requireContract(implementation, "Address: implementation must be a contract");
+    }
+
+    /**
+     * @dev Validates an address for use as a proxy admin
+     * @param admin The admin address to validate
+     * @notice Admin can be either EOA or contract
+     */
+    function validateAdmin(address admin) internal pure {
+        requireNonZero(admin, "Address: admin cannot be zero");
+    }
+
+    /**
+     * @dev Validates a beacon address for beacon proxy operations
+     * @param beacon The beacon address to validate
+     * @notice Beacon must be a contract implementing the IBeacon interface
+     */
+    function validateBeacon(address beacon) internal view {
+        requireNonZero(beacon, "Address: beacon cannot be zero");
+        requireContract(beacon, "Address: beacon must be a contract");
+    }
+
+    /**
+     * @dev Safe address comparison that handles zero addresses explicitly
+     * @param addr1 First address to compare
+     * @param addr2 Second address to compare
+     * @return bool True if addresses are equal (including both zero)
+     */
+    function safeEquals(address addr1, address addr2) internal pure returns (bool) {
+        return addr1 == addr2;
+    }
+
+    /**
+     * @dev Batch validation for multiple addresses
+     * @param addresses Array of addresses to validate
+     * @param mustBeContracts Array indicating if each address must be a contract
+     * @param errorMessage Custom error message for failures
+     * @notice Arrays must have the same length
+     */
+    function validateAddressBatch(
+        address[] memory addresses,
+        bool[] memory mustBeContracts,
+        string memory errorMessage
+    ) internal view {
+        require(
+            addresses.length == mustBeContracts.length,
+            "Address: mismatched array lengths"
+        );
+
+        for (uint256 i = 0; i < addresses.length; i++) {
+            validateAddress(addresses[i], mustBeContracts[i], errorMessage);
+        }
+    }
+
+    /**
+     * @dev Checks if an address is likely an EOA (Externally Owned Account)
+     * @param account The address to check
+     * @return bool True if likely an EOA, false if definitely a contract
+     * @notice This is a heuristic check and should not be used for security decisions
+     */
+    function isLikelyEOA(address account) internal view returns (bool) {
+        return !isContract(account) && account != address(0);
+    }
+
+    /**
+     * @dev Get the size of code at an address
+     * @param account The address to check
+     * @return uint256 The size of the code in bytes
+     * @notice Useful for detailed contract analysis
+     */
+    function getCodeSize(address account) internal view returns (uint256) {
+        return account.code.length;
+    }
+
+    /**
+     * @dev Get the code hash of a contract
+     * @param account The address to check
+     * @return bytes32 The keccak256 hash of the contract code
+     * @notice Returns zero hash for EOAs or non-existent addresses
+     */
+    function getCodeHash(address account) internal view returns (bytes32) {
+        return account.codehash;
     }
 }
