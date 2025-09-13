@@ -1,0 +1,41 @@
+{
+  "network": "goerli",
+  "expectedNetworkId": 5,
+  "minDeployerBalance": "0.1",
+  "maxGasPrice": "100",
+  "autoRollback": true,
+  
+  "timelockDelay": 3600,
+  "emergencyRole": "0x1234567890123456789012345678901234567890",
+  "adminRole": "0x2345678901234567890123456789012345678901",
+  
+  "proposers": [
+    "0x3456789012345678901234567890123456789012"
+  ],
+  "executors": [
+    "0x4567890123456789012345678901234567890123"
+  ],
+  
+  "additionalProposers": [],
+  "additionalExecutors": [],
+  
+  "multiSigAdmin": null,
+  "timelockAdmin": "0x0000000000000000000000000000000000000000",
+  
+  "verification": {
+    "enabled": true,
+    "apiKey": "YOUR_ETHERSCAN_API_KEY",
+    "apiUrl": "https://api-goerli.etherscan.io/api"
+  },
+  
+  "monitoring": {
+    "enabled": true,
+    "webhookUrl": "https://your-staging-webhook.com/alerts"
+  },
+  
+  "postDeployment": {
+    "runTests": true,
+    "setupMonitoring": true,
+    "notifyTeam": false
+  }
+}

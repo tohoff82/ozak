@@ -1,6 +1,29 @@
-# OpenZeppelin Proxy Infrastructure
+# Ozak Proxy Infrastructure
 
-This repository contains OpenZeppelin-style proxy contracts organized in a standard directory structure.
+A comprehensive, production-ready upgradeable proxy infrastructure with enterprise-grade security features, automated monitoring, and governance controls.
+
+## 🏗️ Architecture Overview
+
+The Ozak proxy infrastructure provides a secure foundation for upgradeable smart contracts with multiple layers of protection:
+
+### Core Components
+
+- **TimelockController**: Governance timelock for secure upgrade proposals
+- **TimelockProxyAdmin**: Enhanced proxy admin with implementation allowlisting
+- **StagedUpgradeableBeacon**: Canary deployment system for gradual rollouts
+- **PausableBeacon**: Emergency pause functionality for incident response
+- **ReentrancyGuard**: Comprehensive protection against reentrancy attacks
+- **TwoStepOwnable**: Secure ownership transfer mechanisms
+
+### Security Features
+
+- ✅ **Timelock Governance**: All upgrades require time-delayed proposals
+- ✅ **Implementation Allowlisting**: Only pre-approved implementations can be deployed
+- ✅ **Staged Upgrades**: Canary testing with automatic rollback capabilities
+- ✅ **Emergency Controls**: Immediate pause functionality for security incidents
+- ✅ **Reentrancy Protection**: Multi-layer protection against reentrancy attacks
+- ✅ **Storage Safety**: Automated storage layout validation
+- ✅ **Access Controls**: Role-based permissions with multi-signature support
 
 ## Directory Structure
 
