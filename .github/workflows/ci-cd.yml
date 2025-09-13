@@ -321,6 +321,8 @@ jobs:
           retention-days: 7
 
   # ============ STAGING DEPLOYMENT ============
+  # Note: This job requires GitHub secrets to be configured
+  # See docs/CONFIGURATION.md for setup instructions
   deploy-staging:
     name: Deploy to Staging (Goerli)
     runs-on: ubuntu-latest
@@ -340,34 +342,52 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Deploy to Goerli
-        run: npm run deploy:goerli
-        env:
-          PRIVATE_KEY: ${{ secrets.STAGING_PRIVATE_KEY }}
-          INFURA_API_KEY: ${{ secrets.INFURA_API_KEY }}
-          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+      - name: Check deployment prerequisites
+        run: |
+          echo "🔍 Checking deployment prerequisites..."
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref }}"
+          echo "Event: ${{ github.event_name }}"
+          echo ""
+          echo "⚠️  To enable staging deployment, configure these GitHub secrets:"
+          echo "   - STAGING_PRIVATE_KEY (Goerli testnet private key)"
+          echo "   - INFURA_API_KEY (Infura project ID)"
+          echo "   - ETHERSCAN_API_KEY (For contract verification)"
+          echo "   - SLACK_WEBHOOK_URL (Optional: for notifications)"
+          echo ""
+          echo "📖 See docs/CONFIGURATION.md for detailed setup instructions"
 
-      - name: Verify contracts
-        run: npm run verify:goerli
-        env:
-          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+      # Uncomment the following steps after configuring secrets
+      # - name: Deploy to Goerli
+      #   run: npm run deploy:goerli
+      #   env:
+      #     PRIVATE_KEY: ${{ secrets.STAGING_PRIVATE_KEY }}
+      #     INFURA_API_KEY: ${{ secrets.INFURA_API_KEY }}
+      #     ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
 
-      - name: Upload deployment artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: staging-deployment
-          path: deployments/
-          retention-days: 30
+      # - name: Verify contracts
+      #   run: npm run verify:goerli
+      #   env:
+      #     ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
 
-      - name: Notify deployment
-        uses: 8398a7/action-slack@v3
-        with:
-          status: success
-          text: "🚀 Staging deployment completed on Goerli testnet"
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      # - name: Upload deployment artifacts
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: staging-deployment
+      #     path: deployments/
+      #     retention-days: 30
+
+      # - name: Notify deployment
+      #   uses: 8398a7/action-slack@v3
+      #   with:
+      #     status: success
+      #     text: "🚀 Staging deployment completed on Goerli testnet"
+      #   env:
+      #     SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
   # ============ PRODUCTION DEPLOYMENT ============
+  # Note: This job requires GitHub secrets to be configured
+  # See docs/CONFIGURATION.md for setup instructions
   deploy-production:
     name: Deploy to Production (Mainnet)
     runs-on: ubuntu-latest
@@ -387,41 +407,58 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Deploy to Mainnet
-        run: npm run deploy:mainnet
-        env:
-          PRIVATE_KEY: ${{ secrets.PRODUCTION_PRIVATE_KEY }}
-          INFURA_API_KEY: ${{ secrets.INFURA_API_KEY }}
-          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
-
-      - name: Verify contracts
-        run: npm run verify:mainnet
-        env:
-          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
-
-      - name: Upload deployment artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-deployment
-          path: deployments/
-          retention-days: 365
-
-      - name: Start monitoring
+      - name: Check deployment prerequisites
         run: |
-          cd monitoring
-          npm ci
-          npm run start:prod &
-        env:
-          RPC_URL: ${{ secrets.MAINNET_RPC_URL }}
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          echo "🔍 Checking production deployment prerequisites..."
+          echo "Repository: ${{ github.repository }}"
+          echo "Release: ${{ github.event.release.tag_name }}"
+          echo ""
+          echo "⚠️  To enable production deployment, configure these GitHub secrets:"
+          echo "   - PRODUCTION_PRIVATE_KEY (Mainnet private key)"
+          echo "   - INFURA_API_KEY (Infura project ID)"  
+          echo "   - ETHERSCAN_API_KEY (For contract verification)"
+          echo "   - SLACK_WEBHOOK_URL (Optional: for notifications)"
+          echo "   - MAINNET_RPC_URL (Optional: custom RPC endpoint)"
+          echo ""
+          echo "📖 See docs/CONFIGURATION.md for detailed setup instructions"
+          echo "🚨 IMPORTANT: Use hardware wallet or secure key management for mainnet!"
 
-      - name: Notify deployment
-        uses: 8398a7/action-slack@v3
-        with:
-          status: success
-          text: "🎉 Production deployment completed on Ethereum Mainnet! 🚀"
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      # Uncomment the following steps after configuring secrets
+      # - name: Deploy to Mainnet
+      #   run: npm run deploy:mainnet
+      #   env:
+      #     PRIVATE_KEY: ${{ secrets.PRODUCTION_PRIVATE_KEY }}
+      #     INFURA_API_KEY: ${{ secrets.INFURA_API_KEY }}
+      #     ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+
+      # - name: Verify contracts
+      #   run: npm run verify:mainnet
+      #   env:
+      #     ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+
+      # - name: Upload deployment artifacts
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: production-deployment
+      #     path: deployments/
+      #     retention-days: 365
+
+      # - name: Start monitoring
+      #   run: |
+      #     cd monitoring
+      #     npm ci
+      #     npm run start:prod &
+      #   env:
+      #     RPC_URL: ${{ secrets.MAINNET_RPC_URL }}
+      #     SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      # - name: Notify deployment
+      #   uses: 8398a7/action-slack@v3
+      #   with:
+      #     status: success
+      #     text: "🎉 Production deployment completed on Ethereum Mainnet! 🚀"
+      #   env:
+      #     SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
   # ============ MONITORING HEALTH CHECK ============
   monitoring-check:
